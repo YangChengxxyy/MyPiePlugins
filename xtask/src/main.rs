@@ -23,7 +23,7 @@ use serde_json::{Value, json};
 use zenpie_host::wasm::WasmRuntime;
 use zenpie_host::{HostPolicy, Manifest, PluginKind};
 
-const REPOSITORY: &str = "https://github.com/ZenAppDev/zenpie-plugins";
+const REPOSITORY: &str = "https://github.com/YangChengxxyy/MyPiePlugins";
 const CATEGORIES: [&str; 6] = [
     "core",
     "providers",
@@ -656,7 +656,7 @@ decl_version = "1.0"
 min_host_version = "0.0.1"
 kind = "wasm"
 activation = "lazy"
-repository = "https://github.com/ZenAppDev/zenpie-plugins"
+repository = "https://github.com/YangChengxxyy/MyPiePlugins"
 license = "MIT"
 description = "Demo description"
 

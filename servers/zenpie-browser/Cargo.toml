@@ -27,7 +27,7 @@ rusty_h264-encoder = { version = "0.17", default-features = false, features = ["
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "sync", "time", "io-util", "io-std", "signal"] }
-zenpie-x = { git = "https://github.com/ZenAppDev/zenpie", branch = "main" }
+zenpie-x = { git = "https://github.com/YangChengxxyy/MyPie", branch = "main" }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 [dev-dependencies]

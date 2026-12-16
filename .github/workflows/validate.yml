@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       zenpie_ref:
-        description: "ZenAppDev/zenpie 的分支或提交（SDK 与校验规则来源）"
+        description: "YangChengxxyy/MyPie 的分支或提交（SDK 与校验规则来源）"
         required: false
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - name: Checkout ZenPie SDK
         uses: actions/checkout@v4
         with:
-          repository: ZenAppDev/zenpie
+          repository: YangChengxxyy/MyPie
           ref: ${{ env.ZENPIE_REF }}
           path: .zenpie-src
 
@@ -51,7 +51,7 @@ jobs:
           mkdir -p .cargo
           cat >> .cargo/config.toml <<EOF
 
-          [patch."https://github.com/ZenAppDev/zenpie"]
+          [patch."https://github.com/YangChengxxyy/MyPie"]
           zenpie-plugin = { path = ".zenpie-src/crates/zenpie-plugin" }
           zenpie-decl = { path = ".zenpie-src/crates/zenpie-decl" }
           zenpie-host = { path = ".zenpie-src/crates/zenpie-host" }

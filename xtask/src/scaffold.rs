@@ -126,7 +126,7 @@ decl_version = "1.0"
 min_host_version = "0.0.1"
 kind = "wasm"
 activation = "lazy"
-repository = "https://github.com/ZenAppDev/zenpie-plugins"
+repository = "https://github.com/YangChengxxyy/MyPiePlugins"
 license = "MIT"
 description = "{display_name} official ZenPie {slot} plugin."
 

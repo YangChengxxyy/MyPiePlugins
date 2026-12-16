@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       zenpie_ref:
-        description: "ZenAppDev/zenpie 的分支或提交"
+        description: "YangChengxxyy/MyPie 的分支或提交"
         required: false
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout ZenPie SDK
         uses: actions/checkout@v4
         with:
-          repository: ZenAppDev/zenpie
+          repository: YangChengxxyy/MyPie
           ref: ${{ env.ZENPIE_REF }}
           path: .zenpie-src
 
@@ -53,7 +53,7 @@ jobs:
           mkdir -p .cargo
           cat >> .cargo/config.toml <<EOF
 
-          [patch."https://github.com/ZenAppDev/zenpie"]
+          [patch."https://github.com/YangChengxxyy/MyPie"]
           zenpie-plugin = { path = ".zenpie-src/crates/zenpie-plugin" }
           zenpie-decl = { path = ".zenpie-src/crates/zenpie-decl" }
           zenpie-host = { path = ".zenpie-src/crates/zenpie-host" }
@@ -95,16 +95,22 @@ jobs:
           done
 
       - name: Rebuild and verify registry.json against published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           cargo xtask registry --dist dist/published
           cargo xtask verify-registry --dist dist/published
           # 发布前一致性断言：每个 download_url 可达且内容哈希与索引一致
           python3 - <<'PY'
-          import hashlib, json, urllib.request
+          import hashlib, json, os, urllib.request
           index = json.load(open("registry.json"))
           for p in index["plugins"]:
-              data = urllib.request.urlopen(p["download_url"], timeout=60).read()
+              request = urllib.request.Request(
+                  p["download_url"],
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"},
+              )
+              data = urllib.request.urlopen(request, timeout=60).read()
               actual = hashlib.sha256(data).hexdigest()
               assert actual == p["sha256"], f'{p["id"]}: {actual} != {p["sha256"]}'
               print("ok", p["id"], p["version"], actual)
