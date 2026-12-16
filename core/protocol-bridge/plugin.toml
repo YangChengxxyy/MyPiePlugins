@@ -1,0 +1,29 @@
+schema_version = 1
+id = "protocol-bridge"
+name = "接口格式转换"
+version = "0.0.5"
+abi_version = "1.1"
+decl_version = "1.0"
+min_host_version = "0.0.1"
+kind = "wasm"
+activation = "eager"
+repository = "https://github.com/ZenAppDev/zenpie-plugins"
+license = "MIT"
+description = "在 OpenAI Chat、OpenAI Responses、Anthropic Claude 与 Google Gemini 四种接口格式之间自动互转（支持流式输出）。"
+
+[[modules]]
+slot = "protocol"
+name = "default"
+cardinality = "exclusive"
+
+[ui]
+nav_slot = "none"
+layout = "form_settings"
+label = "接口格式转换"
+
+[capabilities]
+http_allow_hosts = []
+use_slots = []
+storage = false
+agent_paths = []
+probe_binaries = []

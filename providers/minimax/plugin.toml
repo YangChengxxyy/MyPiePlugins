@@ -1,0 +1,39 @@
+schema_version = 1
+id = "provider-minimax"
+name = "MiniMax"
+version = "0.0.5"
+abi_version = "1.0"
+decl_version = "1.0"
+min_host_version = "0.0.1"
+kind = "wasm"
+activation = "lazy"
+repository = "https://github.com/ZenAppDev/zenpie-plugins"
+license = "MIT"
+description = "接入 MiniMax 国内站与国际站模型（支持按量 API Key 与 Coding / Token Plan 套餐额度查询）。"
+
+[[modules]]
+slot = "provider"
+name = "default"
+cardinality = "multi"
+
+[ui]
+nav_slot = "none"
+layout = "form_settings"
+label = "MiniMax"
+
+[capabilities]
+http_allow_hosts = [
+  "api.minimax.io",
+  "api.minimaxi.com",
+  "api.minimax.cn",
+  "public-cdn-video-data-algeng.oss-cn-wulanchabu.aliyuncs.com",
+  "public-cdn-video-data-algeng-us.oss-us-east-1.aliyuncs.com",
+]
+use_slots = []
+storage = false
+agent_paths = []
+probe_binaries = []
+
+[limits]
+# 推理请求的流式响应可能持续很久，与网关给单次请求的预算（600 s）对齐；宿主按自己的硬上限钳制
+call_timeout_ms = 600000

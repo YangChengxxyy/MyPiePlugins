@@ -1,0 +1,45 @@
+schema_version = 1
+id = "agent-opencode"
+name = "OpenCode"
+version = "0.0.3"
+abi_version = "1.0"
+decl_version = "1.0"
+min_host_version = "0.0.1"
+kind = "wasm"
+activation = "lazy"
+repository = "https://github.com/ZenAppDev/zenpie-plugins"
+license = "MIT"
+description = "为 OpenCode 同步模型列表、MCP 工具、技能库与 AGENTS.md 规则（写入前可预览变更并自动备份）。"
+
+[[modules]]
+slot = "agent"
+name = "opencode"
+cardinality = "multi"
+
+[ui]
+# Multi-instance agent plugin: aggregated into the Agents workspace (never mounts a sidebar entry)
+nav_slot = "none"
+layout = "grid_cards"
+label = "OpenCode"
+icon = "icon.svg"
+
+[capabilities]
+http_allow_hosts = []
+use_slots = []
+storage = false
+agent_paths = [
+  "~/.config/opencode/opencode.json",
+  "~/.config/opencode/AGENTS.md",
+  "~/.config/opencode/skills/**",
+  "$WORKSPACE/opencode.json",
+  "$WORKSPACE/AGENTS.md",
+  "$WORKSPACE/.opencode/**",
+]
+probe_binaries = ["opencode"]
+
+# [sync] metadata (informational; all writes execute Plan-Only via host zenpie-edit):
+# formats = ["jsonc", "markdown"]
+# structured_configs = ["~/.config/opencode/opencode.json", "$WORKSPACE/opencode.json"]
+# managed_markdown = ["~/.config/opencode/AGENTS.md", "$WORKSPACE/AGENTS.md"]
+# skills_dirs = ["~/.config/opencode/skills/**", "$WORKSPACE/.opencode/**"]
+# write_engine = "plan-only:zenpie-edit+managed-block"

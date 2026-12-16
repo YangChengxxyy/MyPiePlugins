@@ -1,0 +1,46 @@
+schema_version = 1
+id = "agent-pi"
+name = "Pi"
+version = "0.0.5"
+abi_version = "1.0"
+decl_version = "1.0"
+min_host_version = "0.0.1"
+kind = "wasm"
+activation = "lazy"
+repository = "https://github.com/ZenAppDev/zenpie-plugins"
+license = "MIT"
+description = "为 Pi 同步模型配置、原生 mcp.json 工具、技能库与 AGENTS.md 规则（写入前可预览变更并自动备份）。"
+
+[[modules]]
+slot = "agent"
+name = "pi"
+cardinality = "multi"
+
+[ui]
+# Multi-instance agent plugin: aggregated into the Agents workspace (never mounts a sidebar entry)
+nav_slot = "none"
+layout = "grid_cards"
+label = "Pi"
+icon = "icon.svg"
+
+[capabilities]
+http_allow_hosts = []
+use_slots = []
+storage = false
+agent_paths = [
+  "~/.pi/agent/settings.json",
+  "~/.pi/agent/models.json",
+  "~/.pi/agent/mcp.json",
+  "~/.pi/agent/AGENTS.md",
+  "~/.pi/agent/skills/**",
+  "$WORKSPACE/.pi/**",
+  "$WORKSPACE/AGENTS.md",
+]
+probe_binaries = ["pi"]
+
+# [sync] metadata (informational; all writes execute Plan-Only via host zenpie-edit):
+# formats = ["jsonc", "markdown"]
+# structured_configs = ["~/.pi/agent/settings.json", "~/.pi/agent/models.json", "~/.pi/agent/mcp.json", "$WORKSPACE/.pi/**"]
+# managed_markdown = ["~/.pi/agent/AGENTS.md", "$WORKSPACE/AGENTS.md"]
+# skills_dirs = ["~/.pi/agent/skills/**", "$WORKSPACE/.pi/**"]
+# write_engine = "plan-only:zenpie-edit+managed-block"

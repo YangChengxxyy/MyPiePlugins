@@ -1,0 +1,33 @@
+schema_version = 1
+id = "provider-zenmux"
+name = "ZenMux"
+version = "0.0.5"
+abi_version = "1.0"
+decl_version = "1.0"
+min_host_version = "0.0.1"
+kind = "wasm"
+activation = "lazy"
+repository = "https://github.com/ZenAppDev/zenpie-plugins"
+license = "MIT"
+description = "接入 ZenMux Builder Plan 订阅与按量付费（Pay As You Go），自动同步对话、多模态生图及生视频模型目录、价格与账户额度。"
+
+[[modules]]
+slot = "provider"
+name = "default"
+cardinality = "multi"
+
+[ui]
+nav_slot = "none"
+layout = "form_settings"
+label = "ZenMux"
+
+[capabilities]
+http_allow_hosts = ["zenmux.ai"]
+use_slots = []
+storage = false
+agent_paths = []
+probe_binaries = []
+
+[limits]
+# 推理请求的流式响应可能持续很久，与网关给单次请求的预算（600 s）对齐；宿主按自己的硬上限钳制
+call_timeout_ms = 600000

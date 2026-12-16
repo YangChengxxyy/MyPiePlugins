@@ -1,0 +1,90 @@
+name: Validate Plugins
+
+# PR 与 main 推送：Rust 门禁 → 单测 → 编译 Core Wasm → Stage 0 清单 + Stage 4 wasmi 静态校验（复用主仓 zenpie-host）
+# + Wasm 体积预算 + 精选目录校验 → 确定性打包冒烟 → registry.json 结构校验。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      zenpie_ref:
+        description: "ZenAppDev/zenpie 的分支或提交（SDK 与校验规则来源）"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # 插件 SDK 与校验规则所在的主仓分支
+  ZENPIE_REF: ${{ inputs.zenpie_ref || 'main' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout ZenPie SDK
+        uses: actions/checkout@v4
+        with:
+          repository: ZenAppDev/zenpie
+          ref: ${{ env.ZENPIE_REF }}
+          path: .zenpie-src
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Patch SDK to the checked-out ZenPie
+        run: |
+          mkdir -p .cargo
+          cat >> .cargo/config.toml <<EOF
+
+          [patch."https://github.com/ZenAppDev/zenpie"]
+          zenpie-plugin = { path = ".zenpie-src/crates/zenpie-plugin" }
+          zenpie-decl = { path = ".zenpie-src/crates/zenpie-decl" }
+          zenpie-host = { path = ".zenpie-src/crates/zenpie-host" }
+          zenpie-abi = { path = ".zenpie-src/crates/zenpie-abi" }
+          zenpie-core = { path = ".zenpie-src/crates/zenpie-core" }
+          zenpie-x = { path = ".zenpie-src/crates/zenpie-x" }
+          EOF
+          cargo update -p zenpie-plugin -p zenpie-decl -p zenpie-host -p zenpie-abi -p zenpie-core -p zenpie-x
+          echo "ZENPIE_SDK_DIR=$PWD/.zenpie-src" >> "$GITHUB_ENV"
+
+      - name: Rust lint gate & curated catalog validation
+        run: cargo xtask lint-gate
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --workspace
+
+      - name: Build Core Wasm plugins
+        run: cargo xtask build
+
+      - name: Stage 0 manifests + Stage 4 wasmi validation + icons
+        run: cargo xtask check
+
+      - name: Deterministic pack (smoke)
+        run: |
+          cargo xtask pack --out dist
+          cargo xtask pack --out dist2
+          for f in dist/*.sha256; do diff "$f" "dist2/$(basename "$f")"; done
+
+      - name: Verify registry.json
+        run: cargo xtask verify-registry
